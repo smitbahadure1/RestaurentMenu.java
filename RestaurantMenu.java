@@ -311,24 +311,36 @@ public class RestaurantMenu {
     }
 
     static void printBill(Map<Integer, Integer> cart, List<Dish> allDishes) {
-        System.out.println("\n=== CUSTOMER ORDER BILL ===");
+        System.out.println("\n====================================================");
+        System.out.println("           SPICE & LEDGER - FINAL BILL              ");
+        System.out.println("====================================================");
         if (cart.isEmpty()) {
-            System.out.println("  Bill is empty.");
+            System.out.println("  Your order is empty.");
+            System.out.println("====================================================");
             return;
         }
-        int total = 0;
+        System.out.printf("  %-5s %-20s %-5s %-8s %s%n", "Code", "Dish Name", "Qty", "Rate", "Amount");
+        System.out.println("  --------------------------------------------------");
+        int subtotal = 0;
         for (Map.Entry<Integer, Integer> entry : cart.entrySet()) {
             int dishId = entry.getKey();
             int qty = entry.getValue();
             Dish dish = allDishes.stream().filter(d -> d.id == dishId).findFirst().orElse(null);
             if (dish != null) {
-                int sub = dish.price * qty;
-                total += sub;
-                System.out.printf("  #%d %-22s x%-3d = Rs.%d%n", dishId, dish.name, qty, sub);
+                int amount = dish.price * qty;
+                subtotal += amount;
+                System.out.printf("  #%-4d %-20s %-5d Rs.%-5d Rs.%d%n",
+                    dishId, dish.name, qty, dish.price, amount);
             }
         }
-        System.out.println("  ------------------------------------------");
-        System.out.println("  TOTAL PAYABLE: Rs." + total);
+        double gst = subtotal * 0.05;
+        double grandTotal = subtotal + gst;
+        System.out.println("  --------------------------------------------------");
+        System.out.printf("  %-39s Rs.%d%n", "Subtotal:", subtotal);
+        System.out.printf("  %-39s Rs.%.2f%n", "GST (5%):", gst);
+        System.out.printf("  %-39s Rs.%.2f%n", "GRAND TOTAL:", grandTotal);
+        System.out.println("====================================================");
+        System.out.println("        Thank you for dining with us!");
     }
 
     public static void main(String[] args) {
@@ -347,7 +359,7 @@ public class RestaurantMenu {
             System.out.println("  1. View Full Menu");
             System.out.println("  2. Search Dish by Name or Category");
             System.out.println("  3. Find Dish by Dish Code or Price");
-            System.out.println("  4. Order Food & View Bill");
+            System.out.println("  4. Order & Billing System");
             System.out.println("  5. Exit");
             System.out.print("Enter choice (1-5): ");
 
@@ -395,25 +407,77 @@ public class RestaurantMenu {
                 printMenuTable(res.matches, "FOUND DISHES");
 
             } else if ("4".equals(choice)) {
-                printMenuTable(menu, "FULL RESTAURANT MENU");
-                System.out.print("Enter Dish Code to order (or press Enter just to view bill): ");
-                if (!scanner.hasNextLine()) break;
-                String rawId = scanner.nextLine().trim();
-                if (!rawId.isEmpty()) {
-                    try {
-                        int dishId = Integer.parseInt(rawId);
-                        Dish found = allDishes.stream().filter(d -> d.id == dishId).findFirst().orElse(null);
-                        if (found != null) {
-                            cart.put(dishId, cart.getOrDefault(dishId, 0) + 1);
-                            System.out.println("Added #" + dishId + " " + found.name + " to bill.");
-                        } else {
-                            System.out.println("Dish Code #" + dishId + " not found.");
+                while (true) {
+                    System.out.println("\n--- ORDER & BILLING SYSTEM ---");
+                    System.out.println("  1. Add Dish to Order (with Quantity)");
+                    System.out.println("  2. Remove Dish from Order");
+                    System.out.println("  3. View / Print Final Bill");
+                    System.out.println("  4. Clear Current Order");
+                    System.out.println("  5. Back to Main Menu");
+                    System.out.print("  Enter billing option (1-5): ");
+                    if (!scanner.hasNextLine()) break;
+                    String billChoice = scanner.nextLine().trim();
+
+                    if ("1".equals(billChoice)) {
+                        printMenuTable(menu, "FULL RESTAURANT MENU");
+                        System.out.print("  Enter Dish Code to add: ");
+                        if (!scanner.hasNextLine()) break;
+                        String rawId = scanner.nextLine().trim();
+                        try {
+                            int dishId = Integer.parseInt(rawId);
+                            Dish found = allDishes.stream().filter(d -> d.id == dishId).findFirst().orElse(null);
+                            if (found == null) {
+                                System.out.println("  Dish Code #" + dishId + " not found.");
+                                continue;
+                            }
+                            System.out.print("  Enter quantity for " + found.name + " (default 1): ");
+                            if (!scanner.hasNextLine()) break;
+                            String rawQty = scanner.nextLine().trim();
+                            int qty = rawQty.isEmpty() ? 1 : Integer.parseInt(rawQty);
+                            if (qty <= 0) {
+                                System.out.println("  Quantity must be at least 1.");
+                                continue;
+                            }
+                            cart.put(dishId, cart.getOrDefault(dishId, 0) + qty);
+                            System.out.println("  Added " + qty + " x " + found.name + " to order.");
+                        } catch (NumberFormatException e) {
+                            System.out.println("  Please enter valid whole numbers.");
                         }
-                    } catch (NumberFormatException e) {
-                        System.out.println("Invalid Dish Code.");
+
+                    } else if ("2".equals(billChoice)) {
+                        if (cart.isEmpty()) {
+                            System.out.println("  Your order is already empty.");
+                            continue;
+                        }
+                        printBill(cart, allDishes);
+                        System.out.print("  Enter Dish Code to remove: ");
+                        if (!scanner.hasNextLine()) break;
+                        String rawId = scanner.nextLine().trim();
+                        try {
+                            int dishId = Integer.parseInt(rawId);
+                            if (cart.remove(dishId) != null) {
+                                System.out.println("  Removed Dish Code #" + dishId + " from order.");
+                            } else {
+                                System.out.println("  Dish Code #" + dishId + " is not in your order.");
+                            }
+                        } catch (NumberFormatException e) {
+                            System.out.println("  Invalid Dish Code.");
+                        }
+
+                    } else if ("3".equals(billChoice)) {
+                        printBill(cart, allDishes);
+
+                    } else if ("4".equals(billChoice)) {
+                        cart.clear();
+                        System.out.println("  Order cleared.");
+
+                    } else if ("5".equals(billChoice)) {
+                        break;
+
+                    } else {
+                        System.out.println("  Invalid option. Please enter 1 to 5.");
                     }
                 }
-                printBill(cart, allDishes);
 
             } else if ("5".equals(choice)) {
                 System.out.println("Thank you for visiting Spice & Ledger!");
