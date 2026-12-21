@@ -110,7 +110,7 @@ public class RestaurantMenu {
         int comparisons = 0;
 
         if (term.isEmpty()) {
-            trace.add("Enter a dish name or category (e.g. Paneer, Italian) to run Linear Search.");
+            trace.add("Enter a dish name or category (e.g. Paneer, Italian).");
             return new SearchResult("Linear Search", "O(n)", new ArrayList<>(dishes), 0, trace);
         }
 
@@ -137,12 +137,12 @@ public class RestaurantMenu {
         try {
             target = Integer.parseInt(rawTarget.trim());
         } catch (Exception e) {
-            trace.add("Please enter a valid whole number for Binary Search.");
+            trace.add("Please enter a valid whole number.");
             return new SearchResult("Binary Search", "O(log n)", new ArrayList<>(), 0, trace);
         }
 
         List<Dish> sorted = mergeSort(dishes, key, "asc").sorted;
-        trace.add("Sorted " + sorted.size() + " dishes by " + key.toUpperCase() + " ascending before Binary Search.");
+        trace.add("Prepared " + sorted.size() + " dishes by " + ("id".equals(key) ? "Dish Code" : "Price") + " for quick lookup.");
 
         int low = 0;
         int high = sorted.size() - 1;
@@ -338,20 +338,18 @@ public class RestaurantMenu {
         Map<Integer, Integer> cart = new LinkedHashMap<>();
 
         System.out.println("============================================================");
-        System.out.println("  SPICE & LEDGER - RESTAURANT MENU FINDER (JAVA CMD)");
-        System.out.println("  Demonstrating Searching & Sorting Algorithms in Java");
+        System.out.println("  SPICE & LEDGER - RESTAURANT MENU & ORDER SYSTEM");
+        System.out.println("  Browse Dishes, Find Favorites, and Place Your Order");
         System.out.println("============================================================");
 
         while (true) {
             System.out.println("\nChoose an option:");
-            System.out.println("  1. View Restaurant Menu");
-            System.out.println("  2. Linear Search (by Name or Category)");
-            System.out.println("  3. Binary Search (by Exact Dish ID or Price)");
-            System.out.println("  4. Sort Menu (Bubble / Selection / Merge Sort)");
-            System.out.println("  5. Reset Menu to Original Unsorted Order");
-            System.out.println("  6. Add Dish to Order Bill / View Bill");
-            System.out.println("  7. Exit");
-            System.out.print("Enter choice (1-7): ");
+            System.out.println("  1. View Full Menu");
+            System.out.println("  2. Search Dish by Name or Category");
+            System.out.println("  3. Find Dish by Dish Code or Price");
+            System.out.println("  4. Order Food & View Bill");
+            System.out.println("  5. Exit");
+            System.out.print("Enter choice (1-5): ");
 
             if (!scanner.hasNextLine()) {
                 System.out.println("\nExiting.");
@@ -360,89 +358,45 @@ public class RestaurantMenu {
             String choice = scanner.nextLine().trim();
 
             if ("1".equals(choice)) {
-                printMenuTable(menu, "RESTAURANT MENU");
+                printMenuTable(menu, "FULL RESTAURANT MENU");
 
             } else if ("2".equals(choice)) {
                 System.out.print("Enter dish name or category (e.g. Paneer, Italian): ");
                 if (!scanner.hasNextLine()) break;
                 String query = scanner.nextLine().trim();
                 SearchResult res = linearSearch(menu, query);
-                System.out.println("\n--- Linear Search Trace (O(n)) ---");
+                System.out.println("\n--- Searching Menu ---");
                 for (String line : res.trace) {
                     System.out.println("  " + line);
                 }
-                System.out.println("Summary: Checked " + res.comparisons + " dishes, found " + res.matches.size() + " match(es).");
-                printMenuTable(res.matches, "LINEAR SEARCH RESULTS");
+                System.out.println("Checked " + res.comparisons + " dishes, found " + res.matches.size() + " matching dish(es).");
+                printMenuTable(res.matches, "MATCHING DISHES");
 
             } else if ("3".equals(choice)) {
-                System.out.println("  Search by: [1] Exact Dish ID (101-114)   [2] Exact Price (Rs.)");
+                System.out.println("  Find by: [1] Dish Code (101-114)   [2] Exact Price (Rs.)");
                 System.out.print("  Pick 1 or 2: ");
                 if (!scanner.hasNextLine()) break;
                 String sub = scanner.nextLine().trim();
                 String key = "1".equals(sub) ? "id" : "2".equals(sub) ? "price" : null;
                 if (key == null) {
-                    System.out.println("  Invalid search key.");
+                    System.out.println("  Invalid option.");
                     continue;
                 }
-                System.out.print("  Enter exact " + key + ": ");
+                System.out.print("  Enter exact " + ("id".equals(key) ? "Dish Code" : "Price") + ": ");
                 if (!scanner.hasNextLine()) break;
                 String rawVal = scanner.nextLine().trim();
 
                 SearchResult res = binarySearch(menu, key, rawVal);
-                System.out.println("\n--- Binary Search Trace on '" + key.toUpperCase() + "' (O(log n)) ---");
+                System.out.println("\n--- Quick Dish Lookup (" + ("id".equals(key) ? "Dish Code" : "Price") + ") ---");
                 for (String line : res.trace) {
                     System.out.println("  " + line);
                 }
-                System.out.println("Summary: Found " + res.matches.size() + " match(es) in " + res.comparisons + " comparison(s).");
-                printMenuTable(res.matches, "BINARY SEARCH RESULTS");
+                System.out.println("Found " + res.matches.size() + " dish(es) in " + res.comparisons + " step(s).");
+                printMenuTable(res.matches, "FOUND DISHES");
 
             } else if ("4".equals(choice)) {
-                System.out.println("  Algorithm: [1] Bubble Sort   [2] Selection Sort   [3] Merge Sort");
-                System.out.print("  Pick algorithm (1-3): ");
-                if (!scanner.hasNextLine()) break;
-                String algoPick = scanner.nextLine().trim();
-
-                System.out.println("  Sort by:   [1] Price Low->High  [2] Price High->Low  [3] Rating High->Low  [4] Prep Fast->Slow  [5] Dish ID");
-                System.out.print("  Pick field (1-5): ");
-                if (!scanner.hasNextLine()) break;
-                String keyPick = scanner.nextLine().trim();
-
-                String key;
-                String order;
-                switch (keyPick) {
-                    case "1": key = "price"; order = "asc"; break;
-                    case "2": key = "price"; order = "desc"; break;
-                    case "3": key = "rating"; order = "desc"; break;
-                    case "4": key = "prep"; order = "asc"; break;
-                    case "5": key = "id"; order = "asc"; break;
-                    default:
-                        System.out.println("  Invalid sort field.");
-                        continue;
-                }
-
-                String algo;
-                if ("1".equals(algoPick)) algo = "bubble";
-                else if ("2".equals(algoPick)) algo = "selection";
-                else if ("3".equals(algoPick)) algo = "merge";
-                else {
-                    System.out.println("  Invalid algorithm.");
-                    continue;
-                }
-
-                SortResult res = sortDishes(menu, algo, key, order);
-                menu = res.sorted;
-
-                System.out.printf("%nSorted using %s (%s): %d comparisons, %d %s.%n",
-                    res.algorithm, res.complexity, res.comparisons, res.moves, res.moveLabel);
-                printMenuTable(menu, "MENU SORTED BY " + key.toUpperCase() + " (" + order.toUpperCase() + ")");
-
-            } else if ("5".equals(choice)) {
-                menu = createInitialMenu();
-                System.out.println("Menu reset to original unsorted order.");
-
-            } else if ("6".equals(choice)) {
-                printMenuTable(menu, "RESTAURANT MENU");
-                System.out.print("Enter Dish ID to add (or press Enter just to view bill): ");
+                printMenuTable(menu, "FULL RESTAURANT MENU");
+                System.out.print("Enter Dish Code to order (or press Enter just to view bill): ");
                 if (!scanner.hasNextLine()) break;
                 String rawId = scanner.nextLine().trim();
                 if (!rawId.isEmpty()) {
@@ -453,20 +407,20 @@ public class RestaurantMenu {
                             cart.put(dishId, cart.getOrDefault(dishId, 0) + 1);
                             System.out.println("Added #" + dishId + " " + found.name + " to bill.");
                         } else {
-                            System.out.println("Dish ID #" + dishId + " not found.");
+                            System.out.println("Dish Code #" + dishId + " not found.");
                         }
                     } catch (NumberFormatException e) {
-                        System.out.println("Invalid Dish ID.");
+                        System.out.println("Invalid Dish Code.");
                     }
                 }
                 printBill(cart, allDishes);
 
-            } else if ("7".equals(choice)) {
-                System.out.println("Goodbye!");
+            } else if ("5".equals(choice)) {
+                System.out.println("Thank you for visiting Spice & Ledger!");
                 break;
 
             } else {
-                System.out.println("Invalid choice. Please enter 1 to 7.");
+                System.out.println("Invalid choice. Please enter 1 to 5.");
             }
         }
         scanner.close();
